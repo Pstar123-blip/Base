@@ -1,8 +1,10 @@
 import { useNavigate } from '@tanstack/react-router';
 import { enqueueSnackbar } from 'notistack';
-import { useState } from 'react';
 
-import { useCreateEvaluationSession } from '@/api/generated/api';
+import {
+  getCreateEvaluationSessionMutationKey,
+  useCreateEvaluationSession,
+} from '@/api/generated/api';
 import { SessionType } from '@/api/generated/model';
 import { SESSION_IDS_PARAM } from '@/results/consts';
 import { EVALUATION_RESULTS_ROUTE_PATH } from '@/sessions/consts';
@@ -13,10 +15,9 @@ import {
   MAX_CONCURRENT_UPLOADS,
   UPLOAD_REQUEST_TIMEOUT_MS,
 } from '@/shared/constants';
-import { useBlockLeavingWhileSubmitting } from '@/shared/hooks/use-block-leaving-while-submitting';
 import { useDraft } from '@/shared/hooks/use-draft';
-import { useIsMountedRef } from '@/shared/hooks/use-is-mounted-ref';
 import { useSessionOwner } from '@/shared/hooks/use-session-owner';
+import { useSessionSubmission } from '@/shared/hooks/use-session-submission';
 import { SESSION_TYPE_LABELS } from '@/shared/session-type-constants';
 import { mapWithConcurrency } from '@/shared/utils/map-with-concurrency';
 
@@ -39,14 +40,14 @@ export const EvaluationPage = () => {
   } = useDraft(SessionType.evaluation, EMPTY_EVALUATION_DRAFT);
   const owner = useSessionOwner();
   const navigate = useNavigate();
-  // One flag for the whole batch: `isPending` only follows the last request.
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const { mutateAsync } = useCreateEvaluationSession({
     request: { timeout: UPLOAD_REQUEST_TIMEOUT_MS },
   });
-  // The batch can outlive the page; don't pull the user back once they left.
-  const isMountedRef = useIsMountedRef();
-  useBlockLeavingWhileSubmitting(isSubmitting);
+  // Covers the whole batch: the next upload starts as soon as one settles.
+  const { isSubmitting, isPageOpen } = useSessionSubmission(
+    SessionType.evaluation,
+    getCreateEvaluationSessionMutationKey(),
+  );
 
   // A session evaluates a single image, so each image gets its own session.
   // Each failure is reported by the query client; the sessions that were
@@ -57,43 +58,36 @@ export const EvaluationPage = () => {
       return;
     }
 
-    setIsSubmitting(true);
+    const results = await mapWithConcurrency(
+      images,
+      MAX_CONCURRENT_UPLOADS,
+      (image) =>
+        mutateAsync({
+          data: { session_owner: owner, variationa_file: image },
+        }),
+    );
+    const ids = results.flatMap((result) =>
+      result.status === 'fulfilled' ? [result.value.session_id] : [],
+    );
+    const failed = results.length - ids.length;
 
-    try {
-      const results = await mapWithConcurrency(
-        images,
-        MAX_CONCURRENT_UPLOADS,
-        (image) =>
-          mutateAsync({
-            data: { session_owner: owner, variationa_file: image },
-          }),
-      );
-      const ids = results.flatMap((result) =>
-        result.status === 'fulfilled' ? [result.value.session_id] : [],
-      );
-      const failed = results.length - ids.length;
+    if (failed > 0) {
+      enqueueSnackbar(getPartialFailureMessage(failed, results.length), {
+        variant: 'warning',
+      });
+    }
 
-      if (failed > 0) {
-        enqueueSnackbar(getPartialFailureMessage(failed, results.length), {
-          variant: 'warning',
+    if (ids.length > 0) {
+      // The batch can outlive the page; don't pull the user back if they're away.
+      if (isPageOpen()) {
+        await navigate({
+          to: EVALUATION_RESULTS_ROUTE_PATH,
+          search: { [SESSION_IDS_PARAM]: ids },
         });
       }
 
-      if (ids.length > 0) {
-        if (isMountedRef.current) {
-          await navigate({
-            to: EVALUATION_RESULTS_ROUTE_PATH,
-            search: { [SESSION_IDS_PARAM]: ids },
-            // Still submitting at this point, so the blocker would stop it.
-            ignoreBlocker: true,
-          });
-        }
-
-        // `navigate` is assumed to succeed.
-        deleteDraft();
-      }
-    } finally {
-      setIsSubmitting(false);
+      // `navigate` is assumed to succeed.
+      deleteDraft();
     }
   };
 

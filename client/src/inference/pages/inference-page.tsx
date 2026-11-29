@@ -1,6 +1,9 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useCreateInferenceSession } from '@/api/generated/api';
+import {
+  getCreateInferenceSessionMutationKey,
+  useCreateInferenceSession,
+} from '@/api/generated/api';
 import { SessionType } from '@/api/generated/model';
 import { RESULTS_ROUTE_PATH } from '@/sessions/consts';
 import { CompareSummaryStep } from '@/shared/components/compare-summary-step/compare-summary-step';
@@ -10,10 +13,9 @@ import type { Selection } from '@/shared/components/selection-list/types';
 import { Steps } from '@/shared/components/steps/steps';
 import type { StepItem } from '@/shared/components/steps/types';
 import { UPLOAD_REQUEST_TIMEOUT_MS } from '@/shared/constants';
-import { useBlockLeavingWhileSubmitting } from '@/shared/hooks/use-block-leaving-while-submitting';
 import { useDraft } from '@/shared/hooks/use-draft';
-import { useIsMountedRef } from '@/shared/hooks/use-is-mounted-ref';
 import { useSessionOwner } from '@/shared/hooks/use-session-owner';
+import { useSessionSubmission } from '@/shared/hooks/use-session-submission';
 import { SESSION_TYPE_LABELS } from '@/shared/session-type-constants';
 
 import { SelectStatisticsStep } from '../components/select-statistics-step/select-statistics-step';
@@ -39,11 +41,13 @@ export const InferencePage = () => {
 
   const owner = useSessionOwner();
   const navigate = useNavigate();
-  const isMountedRef = useIsMountedRef();
-  const { mutateAsync, isPending } = useCreateInferenceSession({
+  const { mutateAsync } = useCreateInferenceSession({
     request: { timeout: UPLOAD_REQUEST_TIMEOUT_MS },
   });
-  useBlockLeavingWhileSubmitting(isPending);
+  const { isSubmitting, isPageOpen } = useSessionSubmission(
+    SessionType.inference,
+    getCreateInferenceSessionMutationKey(),
+  );
 
   const selections: Selection[] = statistics.map((statistic) => ({
     id: statistic,
@@ -54,7 +58,7 @@ export const InferencePage = () => {
     updateDraft({ statistics: statistics.filter((value) => value !== id) });
 
   const finish = async () => {
-    if (!owner || !variationaFile || !variationbFile || isPending) {
+    if (!owner || !variationaFile || !variationbFile || isSubmitting) {
       return;
     }
 
@@ -68,13 +72,11 @@ export const InferencePage = () => {
         },
       });
 
-      // The upload can outlive the page; don't pull the user back once they left.
-      if (isMountedRef.current) {
+      // The upload can outlive the page; don't pull the user back if they're away.
+      if (isPageOpen()) {
         await navigate({
           to: RESULTS_ROUTE_PATH,
           params: { type: SessionType.inference, sessionId: session_id },
-          // The blocker may still see the request as pending.
-          ignoreBlocker: true,
         });
       }
 
@@ -132,7 +134,7 @@ export const InferencePage = () => {
           selections={selections}
           // Read-only while submitting: the draft can't be edited then.
           onRemoveSelection={
-            !isPending && statistics.length > MIN_STATISTICS
+            !isSubmitting && statistics.length > MIN_STATISTICS
               ? removeStatistic
               : undefined
           }
@@ -151,7 +153,7 @@ export const InferencePage = () => {
         onFinish={finish}
         onCancel={resetDraft}
         canCancel={hasDraft}
-        isFinishing={isPending}
+        isFinishing={isSubmitting}
         labels={INFERENCE_STEPS_LABELS}
       />
     </PageLayout>

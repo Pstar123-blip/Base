@@ -11,7 +11,8 @@ const drafts = new Map<SessionType, object>();
 
 /**
  * State that is restored when the page of `type` is opened again. It needs no
- * subscriptions, since only the open page edits its draft.
+ * subscriptions: only the open page edits its draft, and a submission that
+ * outlived its page leaves that page before deleting it.
  */
 export const useDraft = <T extends object>(
   type: SessionType,
