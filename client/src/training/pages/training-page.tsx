@@ -10,11 +10,8 @@ import type { Selection } from '@/shared/components/selection-list/types';
 import { Steps } from '@/shared/components/steps/steps';
 import type { StepItem } from '@/shared/components/steps/types';
 import { UPLOAD_REQUEST_TIMEOUT_MS } from '@/shared/constants';
-import {
-  deleteDraft,
-  useBlockLeavingWhileSending,
-  useDraft,
-} from '@/shared/hooks/use-draft';
+import { useBlockLeavingWhileSubmitting } from '@/shared/hooks/use-block-leaving-while-submitting';
+import { useDraft } from '@/shared/hooks/use-draft';
 import { useIsMountedRef } from '@/shared/hooks/use-is-mounted-ref';
 import { useSessionOwner } from '@/shared/hooks/use-session-owner';
 import { SESSION_TYPE_LABELS } from '@/shared/session-type-constants';
@@ -22,6 +19,7 @@ import { SESSION_TYPE_LABELS } from '@/shared/session-type-constants';
 import { DEFAULT_TYPE_OPTION } from '../components/select-type-step/consts';
 import { SelectTypeStep } from '../components/select-type-step/select-type-step';
 import {
+  EMPTY_TRAINING_DRAFT,
   TRAINING_STEPS,
   TRAINING_STEPS_LABELS,
   UPLOAD_SUBTITLE,
@@ -32,18 +30,12 @@ import {
 
 export const TrainingPage = () => {
   // Held in a draft, not in the step, so it survives moving between steps and pages.
-  const [draft, updateDraft, resetDraft] = useDraft<{
-    step: number;
-    variationaFile: File | null;
-    variationbFile: File | null;
-    requiredType: string | null;
-  }>(SessionType.training, {
-    step: 0,
-    variationaFile: null,
-    variationbFile: null,
-    requiredType: null,
-  });
-  const { step, variationaFile, variationbFile, requiredType } = draft;
+  const {
+    draft: { step, variationaFile, variationbFile, requiredType },
+    updateDraft,
+    resetDraft,
+    deleteDraft,
+  } = useDraft(SessionType.training, EMPTY_TRAINING_DRAFT);
 
   const owner = useSessionOwner();
   const navigate = useNavigate();
@@ -51,7 +43,7 @@ export const TrainingPage = () => {
   const { mutateAsync, isPending } = useCreateTrainingSession({
     request: { timeout: UPLOAD_REQUEST_TIMEOUT_MS },
   });
-  useBlockLeavingWhileSending(isPending);
+  useBlockLeavingWhileSubmitting(isPending);
 
   const selections: Selection[] = requiredType
     ? [
@@ -94,7 +86,8 @@ export const TrainingPage = () => {
         });
       }
 
-      deleteDraft(SessionType.training);
+      // `navigate` is assumed to succeed.
+      deleteDraft();
     } catch {
       // Already reported by the query client; stay here so the user can retry.
     }

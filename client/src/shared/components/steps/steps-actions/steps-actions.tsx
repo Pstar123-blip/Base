@@ -19,10 +19,10 @@ export type StepsActionsProps = {
   isLastStep: boolean;
   canProceed: boolean;
   isFinishing: boolean;
+  canCancel: boolean;
   labels: Pick<StepsLabels, 'back' | 'cancel' | 'next' | 'finish'>;
   onBack: () => void;
   onCancel: () => void;
-  canCancel: boolean;
   onNext: () => void;
   onFinish: () => void;
 };
@@ -32,10 +32,10 @@ export const StepsActions = ({
   isLastStep,
   canProceed,
   isFinishing,
+  canCancel,
   labels,
   onBack,
   onCancel,
-  canCancel,
   onNext,
   onFinish,
 }: StepsActionsProps) => {
@@ -81,7 +81,10 @@ export const StepsActions = ({
       </PrimaryActionButton>
       <ConfirmationDialog
         open={isConfirmingCancel}
-        {...CANCEL_CONFIRMATION}
+        title={CANCEL_CONFIRMATION.title}
+        description={CANCEL_CONFIRMATION.description}
+        cancelLabel={CANCEL_CONFIRMATION.cancelLabel}
+        confirmLabel={CANCEL_CONFIRMATION.confirmLabel}
         onCancel={closeConfirmation}
         onConfirm={confirmCancel}
       />

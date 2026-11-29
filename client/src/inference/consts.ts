@@ -2,11 +2,20 @@ import { type ImagePickerConfig } from '@/shared/components/image-pickers-step/i
 import { type StepsLabels } from '@/shared/components/steps/types';
 import { IMAGE_ACCEPT, IMAGE_ACCEPT_DESCRIPTION } from '@/shared/constants';
 
+import { type InferenceDraft } from './types';
+
 export const INFERENCE_STEPS = {
   upload: { id: 'upload', label: 'Upload' },
   selectStatistics: { id: 'select-statistics', label: 'Select statistics' },
   summary: { id: 'summary', label: 'Summary' },
 } as const;
+
+export const EMPTY_INFERENCE_DRAFT: InferenceDraft = {
+  step: 0,
+  variationaFile: null,
+  variationbFile: null,
+  statistics: [],
+};
 
 export const INFERENCE_STEPS_LABELS: Partial<StepsLabels> = {
   finish: 'Inference',

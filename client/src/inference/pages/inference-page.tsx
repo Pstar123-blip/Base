@@ -10,17 +10,15 @@ import type { Selection } from '@/shared/components/selection-list/types';
 import { Steps } from '@/shared/components/steps/steps';
 import type { StepItem } from '@/shared/components/steps/types';
 import { UPLOAD_REQUEST_TIMEOUT_MS } from '@/shared/constants';
-import {
-  deleteDraft,
-  useBlockLeavingWhileSending,
-  useDraft,
-} from '@/shared/hooks/use-draft';
+import { useBlockLeavingWhileSubmitting } from '@/shared/hooks/use-block-leaving-while-submitting';
+import { useDraft } from '@/shared/hooks/use-draft';
 import { useIsMountedRef } from '@/shared/hooks/use-is-mounted-ref';
 import { useSessionOwner } from '@/shared/hooks/use-session-owner';
 import { SESSION_TYPE_LABELS } from '@/shared/session-type-constants';
 
 import { SelectStatisticsStep } from '../components/select-statistics-step/select-statistics-step';
 import {
+  EMPTY_INFERENCE_DRAFT,
   INFERENCE_STEPS,
   INFERENCE_STEPS_LABELS,
   MIN_STATISTICS,
@@ -32,18 +30,12 @@ import {
 
 export const InferencePage = () => {
   // Held in a draft, not in the step, so it survives moving between steps and pages.
-  const [draft, updateDraft, resetDraft] = useDraft<{
-    step: number;
-    variationaFile: File | null;
-    variationbFile: File | null;
-    statistics: string[];
-  }>(SessionType.inference, {
-    step: 0,
-    variationaFile: null,
-    variationbFile: null,
-    statistics: [],
-  });
-  const { step, variationaFile, variationbFile, statistics } = draft;
+  const {
+    draft: { step, variationaFile, variationbFile, statistics },
+    updateDraft,
+    resetDraft,
+    deleteDraft,
+  } = useDraft(SessionType.inference, EMPTY_INFERENCE_DRAFT);
 
   const owner = useSessionOwner();
   const navigate = useNavigate();
@@ -51,7 +43,7 @@ export const InferencePage = () => {
   const { mutateAsync, isPending } = useCreateInferenceSession({
     request: { timeout: UPLOAD_REQUEST_TIMEOUT_MS },
   });
-  useBlockLeavingWhileSending(isPending);
+  useBlockLeavingWhileSubmitting(isPending);
 
   const selections: Selection[] = statistics.map((statistic) => ({
     id: statistic,
@@ -86,7 +78,8 @@ export const InferencePage = () => {
         });
       }
 
-      deleteDraft(SessionType.inference);
+      // `navigate` is assumed to succeed.
+      deleteDraft();
     } catch {
       // Already reported by the query client; stay here so the user can retry.
     }
@@ -137,7 +130,7 @@ export const InferencePage = () => {
           firstImage={variationaFile}
           secondImage={variationbFile}
           selections={selections}
-          // Read-only while sending: the draft can't be edited then.
+          // Read-only while submitting: the draft can't be edited then.
           onRemoveSelection={
             !isPending && statistics.length > MIN_STATISTICS
               ? removeStatistic

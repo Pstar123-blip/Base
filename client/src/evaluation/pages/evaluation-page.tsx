@@ -13,11 +13,8 @@ import {
   MAX_CONCURRENT_UPLOADS,
   UPLOAD_REQUEST_TIMEOUT_MS,
 } from '@/shared/constants';
-import {
-  deleteDraft,
-  useBlockLeavingWhileSending,
-  useDraft,
-} from '@/shared/hooks/use-draft';
+import { useBlockLeavingWhileSubmitting } from '@/shared/hooks/use-block-leaving-while-submitting';
+import { useDraft } from '@/shared/hooks/use-draft';
 import { useIsMountedRef } from '@/shared/hooks/use-is-mounted-ref';
 import { useSessionOwner } from '@/shared/hooks/use-session-owner';
 import { SESSION_TYPE_LABELS } from '@/shared/session-type-constants';
@@ -26,6 +23,7 @@ import { mapWithConcurrency } from '@/shared/utils/map-with-concurrency';
 import { EvaluationSummaryStep } from '../components/summary-step/summary-step';
 import { UploadStep } from '../components/upload-step/upload-step';
 import {
+  EMPTY_EVALUATION_DRAFT,
   EVALUATION_STEPS,
   EVALUATION_STEPS_LABELS,
   getPartialFailureMessage,
@@ -33,10 +31,12 @@ import {
 
 export const EvaluationPage = () => {
   // Held in a draft, not in the step, so it survives moving between steps and pages.
-  const [{ step, images }, updateDraft, resetDraft] = useDraft<{
-    step: number;
-    images: File[];
-  }>(SessionType.evaluation, { step: 0, images: [] });
+  const {
+    draft: { step, images },
+    updateDraft,
+    resetDraft,
+    deleteDraft,
+  } = useDraft(SessionType.evaluation, EMPTY_EVALUATION_DRAFT);
   const owner = useSessionOwner();
   const navigate = useNavigate();
   // One flag for the whole batch: `isPending` only follows the last request.
@@ -46,7 +46,7 @@ export const EvaluationPage = () => {
   });
   // The batch can outlive the page; don't pull the user back once they left.
   const isMountedRef = useIsMountedRef();
-  useBlockLeavingWhileSending(isSubmitting);
+  useBlockLeavingWhileSubmitting(isSubmitting);
 
   // A session evaluates a single image, so each image gets its own session.
   // Each failure is reported by the query client; the sessions that were
@@ -79,14 +79,18 @@ export const EvaluationPage = () => {
         });
       }
 
-      if (ids.length > 0 && isMountedRef.current) {
-        await navigate({
-          to: EVALUATION_RESULTS_ROUTE_PATH,
-          search: { [SESSION_IDS_PARAM]: ids },
-          // Still submitting at this point, so the blocker would stop it.
-          ignoreBlocker: true,
-        });
-        deleteDraft(SessionType.evaluation);
+      if (ids.length > 0) {
+        if (isMountedRef.current) {
+          await navigate({
+            to: EVALUATION_RESULTS_ROUTE_PATH,
+            search: { [SESSION_IDS_PARAM]: ids },
+            // Still submitting at this point, so the blocker would stop it.
+            ignoreBlocker: true,
+          });
+        }
+
+        // `navigate` is assumed to succeed.
+        deleteDraft();
       }
     } finally {
       setIsSubmitting(false);
