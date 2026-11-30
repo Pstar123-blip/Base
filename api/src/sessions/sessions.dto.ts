@@ -24,6 +24,7 @@ import {
 } from 'class-validator';
 
 import {
+  API_SESSION_STATUSES,
   DEFAULT_NUMBER_OF_SESSIONS,
   MAX_NUMBER_OF_SESSIONS,
   MAX_OWNER_LENGTH,
@@ -36,7 +37,6 @@ import {
   RECOMMENDATION_RESULT_TYPES,
   SESSION_FILTER_TYPES,
   SESSION_INFO_FILTERS,
-  SESSION_STATUSES,
   SESSION_TYPES,
 } from './sessions.constants.js';
 import { IsSessionInfoFilter } from './sessions.filters.js';
@@ -97,8 +97,8 @@ export class SessionDto {
   })
   progress!: number | null;
 
-  @ApiProperty({ enum: SESSION_STATUSES, enumName: 'SessionStatus' })
-  status!: (typeof SESSION_STATUSES)[number];
+  @ApiProperty({ enum: API_SESSION_STATUSES, enumName: 'SessionStatus' })
+  status!: (typeof API_SESSION_STATUSES)[number];
 
   @ApiProperty() notes!: string;
 
@@ -155,8 +155,8 @@ export class RecommendationsDto {
   })
   results!: Record<string, RecommendationResultDto>;
 
-  @ApiProperty({ enum: SESSION_STATUSES, enumName: 'SessionStatus' })
-  status!: (typeof SESSION_STATUSES)[number];
+  @ApiProperty({ enum: API_SESSION_STATUSES, enumName: 'SessionStatus' })
+  status!: (typeof API_SESSION_STATUSES)[number];
 }
 
 export class InferenceSessionDto extends SessionDto {
@@ -378,8 +378,8 @@ export class CreateEvaluationSessionFormDto extends CreateEvaluationSessionBodyD
 export class CreatedSessionDto {
   @ApiProperty() session_id!: string;
 
-  @ApiProperty({ enum: SESSION_STATUSES, enumName: 'SessionStatus' })
-  status!: (typeof SESSION_STATUSES)[number];
+  @ApiProperty({ enum: API_SESSION_STATUSES, enumName: 'SessionStatus' })
+  status!: (typeof API_SESSION_STATUSES)[number];
 
   @ApiProperty({ type: String, nullable: true }) logs!: string | null;
 }

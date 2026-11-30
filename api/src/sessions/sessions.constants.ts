@@ -8,6 +8,11 @@ export const SESSION_STATUSES = [
   'canceled',
 ] as const;
 
+/** The statuses as the API sends them. The db keeps the lowercase ones. */
+export const API_SESSION_STATUSES = SESSION_STATUSES.map(
+  (status) => status.toUpperCase() as Uppercase<typeof status>,
+);
+
 export const RECOMMENDATION_RESULT_TYPES = ['file', 'score'] as const;
 
 /** Progress is a fraction from 0 to 1 everywhere: db, API and client. */

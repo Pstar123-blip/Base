@@ -683,11 +683,11 @@
       "SessionStatus": {
         "type": "string",
         "enum": [
-          "started",
-          "running",
-          "completed",
-          "failed",
-          "canceled"
+          "STARTED",
+          "RUNNING",
+          "COMPLETED",
+          "FAILED",
+          "CANCELED"
         ]
       },
       "RecommendationResultDto": {

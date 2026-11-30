@@ -22,7 +22,7 @@ export const toResultSet = (dto: EvaluationSessionDto): ResultSet | null => {
   }
 
   if (
-    dto.status !== SessionStatus.completed ||
+    dto.status !== SessionStatus.COMPLETED ||
     dto.evaluated_image_url === null
   ) {
     return null;

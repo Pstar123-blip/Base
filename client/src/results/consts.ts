@@ -2,8 +2,8 @@ import { SessionStatus } from '@/api/generated/model';
 
 /** Terminal statuses that produce no results. */
 export const FAILED_STATUSES: readonly SessionStatus[] = [
-  SessionStatus.failed,
-  SessionStatus.canceled,
+  SessionStatus.FAILED,
+  SessionStatus.CANCELED,
 ];
 
 export const RESULT_IMAGE_LABELS = {

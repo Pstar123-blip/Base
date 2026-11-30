@@ -9,9 +9,9 @@ export type SessionStatus = typeof SessionStatus[keyof typeof SessionStatus];
 
 
 export const SessionStatus = {
-  started: 'started',
-  running: 'running',
-  completed: 'completed',
-  failed: 'failed',
-  canceled: 'canceled',
+  STARTED: 'STARTED',
+  RUNNING: 'RUNNING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  CANCELED: 'CANCELED',
 } as const;

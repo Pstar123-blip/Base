@@ -28,29 +28,29 @@ export const TAG_FONT_SIZE = '1rem';
 export const SESSION_STATUSES = Object.values(SessionStatus);
 
 export const SESSION_STATUS_LABELS: Record<SessionStatus, string> = {
-  started: 'Started',
-  running: 'Running',
-  completed: 'Completed',
-  failed: 'Failed',
-  canceled: 'Canceled',
+  STARTED: 'Started',
+  RUNNING: 'Running',
+  COMPLETED: 'Completed',
+  FAILED: 'Failed',
+  CANCELED: 'Canceled',
 };
 
 export const SESSION_STATUS_COLORS: Record<
   SessionStatus,
   'default' | 'info' | 'primary' | 'success' | 'error' | 'warning'
 > = {
-  started: 'info',
-  running: 'primary',
-  completed: 'success',
-  failed: 'error',
-  canceled: 'warning',
+  STARTED: 'info',
+  RUNNING: 'primary',
+  COMPLETED: 'success',
+  FAILED: 'error',
+  CANCELED: 'warning',
 };
 
 // Sessions in these statuses are done and can be deleted; the rest can only be canceled.
 export const FINISHED_SESSION_STATUSES: ReadonlySet<SessionStatus> = new Set([
-  SessionStatus.completed,
-  SessionStatus.failed,
-  SessionStatus.canceled,
+  SessionStatus.COMPLETED,
+  SessionStatus.FAILED,
+  SessionStatus.CANCELED,
 ]);
 
 export const SESSION_ACTIONS: Record<SessionAction, SessionActionConfig> = {
