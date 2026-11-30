@@ -28,7 +28,6 @@ import type {
   CreateInferenceSessionBodyDto,
   CreateTrainingSessionBodyDto,
   GroupSessionsQueryDto,
-  InferenceSessionDto,
   SessionDetailsDto,
   SessionDto,
   SessionFilterSchemaDto,
@@ -46,9 +45,13 @@ const ANY_IMAGE = IMAGE_TYPES;
 const JPEG_ONLY = ['jpeg'] as const;
 const JPEG_OR_PNG = ['jpeg', 'png'] as const;
 
+// Rows and stored recommendations hold lowercase statuses.
+const toApiStatus = (status: string) =>
+  status.toUpperCase() as SessionDto['status'];
+
 const toCreatedSessionDto = (item: SessionRow): CreatedSessionDto => ({
   session_id: item.id,
-  status: item.status as CreatedSessionDto['status'],
+  status: toApiStatus(item.status),
   logs: item.logs,
 });
 
@@ -60,7 +63,7 @@ const toSessionDto = (item: SessionRow): SessionDto => ({
   creation_time: toNaiveUtc(item.createdAt),
   last_update: toNaiveUtc(item.updatedAt),
   progress: item.progress,
-  status: item.status as SessionDto['status'],
+  status: toApiStatus(item.status),
   notes: item.notes,
   logs: item.logs,
   variationa_info: item.variationaInfo,
@@ -74,8 +77,10 @@ const toSessionDetailsDto = (item: SessionRow): SessionDetailsDto => {
     case 'inference':
       return {
         ...base,
-        recommendations: (item.recommendations ??
-          []) as InferenceSessionDto['recommendations'],
+        recommendations: (item.recommendations ?? []).map((recommendation) => ({
+          ...recommendation,
+          status: toApiStatus(recommendation.status),
+        })),
         statistics: item.statistics ?? [],
       };
     case 'training':
