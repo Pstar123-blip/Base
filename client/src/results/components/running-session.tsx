@@ -5,8 +5,8 @@ import { ResultsProgress } from './results-progress';
 import { RunningSessionRoot } from './running-session.styles';
 
 type RunningSessionProps = {
-  /** A fraction from 0 to 1, or null when the progress is not known yet. */
-  progress: number | null;
+  /** In percents (0 to 100), or empty when the progress is not known yet. */
+  progress?: number | null;
   isCanceling: boolean;
   onCancel: () => void;
 };

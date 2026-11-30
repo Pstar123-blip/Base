@@ -12,9 +12,9 @@ export interface CreatedTrainingSessionDto {
   /** @nullable */
   logs: string | null;
   /**
-     * A fraction from 0 to 1
+     * In percents, from 0 to 100
      * @minimum 0
-     * @maximum 1
+     * @maximum 100
      */
   progress: number;
   s8_link: string;

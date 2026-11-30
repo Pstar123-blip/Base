@@ -15,9 +15,12 @@ export const API_SESSION_STATUSES = SESSION_STATUSES.map(
 
 export const RECOMMENDATION_RESULT_TYPES = ['file', 'score'] as const;
 
-/** Progress is a fraction from 0 to 1 everywhere: db, API and client. */
+/** The db keeps progress as a fraction from 0 to 1. */
 export const MIN_PROGRESS = 0;
 export const MAX_PROGRESS = 1;
+/** The API sends progress in percents, from 0 to 100. */
+export const MIN_PROGRESS_PERCENT = 0;
+export const MAX_PROGRESS_PERCENT = 100;
 export const MAX_OWNER_LENGTH = 254;
 export const MAX_SEARCH_LENGTH = 200;
 export const DEFAULT_NUMBER_OF_SESSIONS = 10;

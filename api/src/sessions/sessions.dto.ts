@@ -28,12 +28,12 @@ import {
   DEFAULT_NUMBER_OF_SESSIONS,
   MAX_NUMBER_OF_SESSIONS,
   MAX_OWNER_LENGTH,
-  MAX_PROGRESS,
+  MAX_PROGRESS_PERCENT,
   MAX_SEARCH_LENGTH,
   MAX_STATISTIC_LENGTH,
   MAX_STATISTICS,
   MAX_TRAINING_TYPE_LENGTH,
-  MIN_PROGRESS,
+  MIN_PROGRESS_PERCENT,
   RECOMMENDATION_RESULT_TYPES,
   SESSION_FILTER_TYPES,
   SESSION_INFO_FILTERS,
@@ -88,14 +88,14 @@ export class SessionDto {
   })
   last_update!: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Number,
     nullable: true,
-    minimum: MIN_PROGRESS,
-    maximum: MAX_PROGRESS,
-    description: 'A fraction from 0 to 1',
+    minimum: MIN_PROGRESS_PERCENT,
+    maximum: MAX_PROGRESS_PERCENT,
+    description: 'In percents, from 0 to 100',
   })
-  progress!: number | null;
+  progress?: number | null;
 
   @ApiProperty({ enum: API_SESSION_STATUSES, enumName: 'SessionStatus' })
   status!: (typeof API_SESSION_STATUSES)[number];
@@ -388,9 +388,9 @@ export class CreatedTrainingSessionDto extends CreatedSessionDto {
   @ApiProperty({
     type: Number,
     format: 'float',
-    minimum: MIN_PROGRESS,
-    maximum: MAX_PROGRESS,
-    description: 'A fraction from 0 to 1',
+    minimum: MIN_PROGRESS_PERCENT,
+    maximum: MAX_PROGRESS_PERCENT,
+    description: 'In percents, from 0 to 100',
   })
   progress!: number;
 

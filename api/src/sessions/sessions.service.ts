@@ -15,6 +15,8 @@ import {
   CANCELED_LOGS,
   CANCELED_STATUS,
   INITIAL_PROGRESS,
+  MAX_PROGRESS,
+  MAX_PROGRESS_PERCENT,
   MOCK_PROCESSING_DELAY_MS,
   S8_TRAINING_LINK_BASE_URL,
   SESSION_INFO_FILTERS,
@@ -49,6 +51,10 @@ const JPEG_OR_PNG = ['jpeg', 'png'] as const;
 const toApiStatus = (status: string) =>
   status.toUpperCase() as SessionDto['status'];
 
+// Rows hold progress as a fraction.
+const toApiProgress = (progress: number) =>
+  (progress / MAX_PROGRESS) * MAX_PROGRESS_PERCENT;
+
 const toCreatedSessionDto = (item: SessionRow): CreatedSessionDto => ({
   session_id: item.id,
   status: toApiStatus(item.status),
@@ -62,7 +68,7 @@ const toSessionDto = (item: SessionRow): SessionDto => ({
   variationb_file_url: item.variationbFileUrl,
   creation_time: toNaiveUtc(item.createdAt),
   last_update: toNaiveUtc(item.updatedAt),
-  progress: item.progress,
+  progress: item.progress === null ? null : toApiProgress(item.progress),
   status: toApiStatus(item.status),
   notes: item.notes,
   logs: item.logs,
@@ -215,7 +221,7 @@ export class SessionsService {
 
     return {
       ...toCreatedSessionDto(created),
-      progress: created.progress ?? INITIAL_PROGRESS,
+      progress: toApiProgress(created.progress ?? INITIAL_PROGRESS),
       s8_link: created.s8Link ?? '',
     };
   }

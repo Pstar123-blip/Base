@@ -18,12 +18,12 @@ export interface TrainingSessionDto {
   /** Naive ISO-8601 timestamp in UTC (no timezone designator) */
   last_update: string;
   /**
-     * A fraction from 0 to 1
+     * In percents, from 0 to 100
      * @minimum 0
-     * @maximum 1
+     * @maximum 100
      * @nullable
      */
-  progress: number | null;
+  progress?: number | null;
   status: SessionStatus;
   notes: string;
   /** @nullable */
