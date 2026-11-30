@@ -1,7 +1,9 @@
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
 
-import { useCreateTrainingSession } from '@/api/generated/api';
+import {
+  getCreateTrainingSessionMutationKey,
+  useCreateTrainingSession,
+} from '@/api/generated/api';
 import { SessionType } from '@/api/generated/model';
 import { RESULTS_ROUTE_PATH } from '@/sessions/consts';
 import { CompareSummaryStep } from '@/shared/components/compare-summary-step/compare-summary-step';
@@ -11,13 +13,15 @@ import type { Selection } from '@/shared/components/selection-list/types';
 import { Steps } from '@/shared/components/steps/steps';
 import type { StepItem } from '@/shared/components/steps/types';
 import { UPLOAD_REQUEST_TIMEOUT_MS } from '@/shared/constants';
-import { useIsMountedRef } from '@/shared/hooks/use-is-mounted-ref';
+import { useDraft } from '@/shared/hooks/use-draft';
 import { useSessionOwner } from '@/shared/hooks/use-session-owner';
+import { useSessionSubmission } from '@/shared/hooks/use-session-submission';
 import { SESSION_TYPE_LABELS } from '@/shared/session-type-constants';
 
 import { DEFAULT_TYPE_OPTION } from '../components/select-type-step/consts';
 import { SelectTypeStep } from '../components/select-type-step/select-type-step';
 import {
+  EMPTY_TRAINING_DRAFT,
   TRAINING_STEPS,
   TRAINING_STEPS_LABELS,
   UPLOAD_SUBTITLE,
@@ -27,17 +31,23 @@ import {
 } from '../consts';
 
 export const TrainingPage = () => {
-  // Held here, not in the step, so the files survive moving between steps.
-  const [variationaFile, setVariationaFile] = useState<File | null>(null);
-  const [variationbFile, setVariationbFile] = useState<File | null>(null);
-  const [requiredType, setRequiredType] = useState<string | null>(null);
+  // Held in a draft, not in the step, so it survives moving between steps and pages.
+  const {
+    draft: { step, variationaFile, variationbFile, requiredType },
+    updateDraft,
+    resetDraft,
+    deleteDraft,
+  } = useDraft(SessionType.training, EMPTY_TRAINING_DRAFT);
 
   const owner = useSessionOwner();
   const navigate = useNavigate();
-  const isMountedRef = useIsMountedRef();
-  const { mutateAsync, isPending } = useCreateTrainingSession({
+  const { mutateAsync } = useCreateTrainingSession({
     request: { timeout: UPLOAD_REQUEST_TIMEOUT_MS },
   });
+  const { isSubmitting, isPageOpen } = useSessionSubmission(
+    SessionType.training,
+    getCreateTrainingSessionMutationKey(),
+  );
 
   const selections: Selection[] = requiredType
     ? [
@@ -52,7 +62,7 @@ export const TrainingPage = () => {
     : [];
 
   const finish = async () => {
-    if (!owner || !variationaFile || !variationbFile || isPending) {
+    if (!owner || !variationaFile || !variationbFile || isSubmitting) {
       return;
     }
 
@@ -70,17 +80,23 @@ export const TrainingPage = () => {
         },
       });
 
-      // The upload can outlive the page; don't pull the user back once they left.
-      if (isMountedRef.current) {
+      // The upload can outlive the page; don't pull the user back if they're away.
+      if (isPageOpen()) {
         await navigate({
           to: RESULTS_ROUTE_PATH,
           params: { type: SessionType.training, sessionId: session_id },
         });
       }
+
+      // `navigate` is assumed to succeed.
+      deleteDraft();
     } catch {
       // Already reported by the query client; stay here so the user can retry.
     }
   };
+
+  const hasDraft =
+    step > 0 || !!variationaFile || !!variationbFile || requiredType !== null;
 
   const steps: StepItem[] = [
     {
@@ -93,12 +109,12 @@ export const TrainingPage = () => {
             {
               ...VARIATIONA_FILE_PICKER,
               value: variationaFile,
-              onChange: setVariationaFile,
+              onChange: (file) => updateDraft({ variationaFile: file }),
             },
             {
               ...VARIATIONB_FILE_PICKER,
               value: variationbFile,
-              onChange: setVariationbFile,
+              onChange: (file) => updateDraft({ variationbFile: file }),
             },
           ]}
         />
@@ -110,7 +126,7 @@ export const TrainingPage = () => {
       content: (
         <SelectTypeStep
           requiredType={requiredType}
-          onRequiredTypeChange={setRequiredType}
+          onRequiredTypeChange={(value) => updateDraft({ requiredType: value })}
         />
       ),
       isComplete: requiredType !== null,
@@ -134,8 +150,12 @@ export const TrainingPage = () => {
     <PageLayout title={SESSION_TYPE_LABELS.training}>
       <Steps
         steps={steps}
+        activeStep={step}
+        onStepChange={(value) => updateDraft({ step: value })}
         onFinish={finish}
-        isFinishing={isPending}
+        onCancel={resetDraft}
+        canCancel={hasDraft}
+        isFinishing={isSubmitting}
         labels={TRAINING_STEPS_LABELS}
       />
     </PageLayout>
