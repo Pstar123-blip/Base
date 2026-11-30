@@ -17,9 +17,18 @@ export const useSessionSubmission = (
   // Counted by key across the app. A mutation's own `isPending` would be false
   // on a reopened page, allowing edits and a second submit.
   const isSubmitting = useIsMutating({ mutationKey }) > 0;
+
   // Asks about the page the user is on, which may not be the one that submitted.
-  const isPageOpen = () =>
-    router.state.location.pathname === SESSION_TYPE_PATHS[type];
+  const isPageOpen = () => {
+    // Matched by the router, so a trailing slash or different letter case still
+    // counts. `location` is the newest one, even if its page is still loading.
+    const [, params, route] = router.getMatchedRoutes(
+      router.state.location.pathname,
+    );
+
+    // `**` holds the rest of a path that only starts with the route's path.
+    return route?.fullPath === SESSION_TYPE_PATHS[type] && !params['**'];
+  };
 
   return { isSubmitting, isPageOpen };
 };
