@@ -18,7 +18,7 @@ export interface Session {
   variationbFileUrl: string;
   createdAt: Date;
   updatedAt: Date;
-  progress: number | null;
+  progress?: number | null;
   status: SessionStatus;
 }
 
