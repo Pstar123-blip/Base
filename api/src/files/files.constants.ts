@@ -10,5 +10,5 @@ export const IMAGE_EXTENSIONS: Record<ImageType, string> = {
 };
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
-export const UPLOADS_URL_PREFIX = 'api/uploads';
+export const UPLOADS_URL_PREFIX = 'uploads';
 export const DEFAULT_UPLOADS_DIR = 'uploads';

@@ -12,7 +12,7 @@ Configuration:
 
 `GET /login` serves the username/password form. `POST /login` accepts any nonblank credentials and returns `{ success: true, accessToken }`. The page sends the token to its opener as `{ user: { token: accessToken } }.
 
-Provider tokens are HS256 JWTs with a username and five-minute expiration. The main API's normal JWT guard accepts them because it uses the same signing secret. The frontend sends the JWT in the bearer header to `POST /api/auth/create-token`, then replaces it with the returned one-day application token. There is no provider verification endpoint or server-side token store. Issuer and audience are not included or required.
+Provider tokens are HS256 JWTs with a username and five-minute expiration. The main API's normal JWT guard accepts them because it uses the same signing secret. The frontend sends the JWT in the bearer header to `POST /auth/create-token`, then replaces it with the returned one-day application token. There is no provider verification endpoint or server-side token store. Issuer and audience are not included or required.
 
 This service is a local development mock. Do not deploy it as a real credentials provider.
 

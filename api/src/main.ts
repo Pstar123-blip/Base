@@ -27,7 +27,7 @@ app.useStaticAssets(app.get(FilesService).uploadsDir, {
 });
 
 if (app.get(ConfigService).get(ENV_KEYS.NODE_ENV) !== 'production') {
-  SwaggerModule.setup('api/docs', app, document);
+  SwaggerModule.setup('docs', app, document);
 }
 
 await app.listen(

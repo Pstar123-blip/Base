@@ -11,7 +11,6 @@ import { requestContext } from './common/request-context.js';
 import { ENV_KEYS } from './envKeys.constants.js';
 
 export const setup = (app: NestExpressApplication) => {
-  app.setGlobalPrefix('api');
   // Express 5 defaults to the simple parser, which can't read `a[b]=c` keys.
   app.set('query parser', 'extended');
   app.use(helmet());
