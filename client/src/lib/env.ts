@@ -1,4 +1,4 @@
-const baseUrl = import.meta.env.VITE_API_URL || '/api';
+const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 if (!baseUrl.startsWith('/')) {
   const url = new URL(baseUrl);

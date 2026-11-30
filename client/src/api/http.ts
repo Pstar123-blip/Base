@@ -50,8 +50,6 @@ export const request = async <T>(
   config: AxiosRequestConfig,
   options?: AxiosRequestConfig,
 ): Promise<T> => {
-  // OpenAPI includes the global /api prefix; baseURL owns it at runtime.
-  const url = config.url?.replace(/^\/api(?=\/)/, '');
-  const response = await http.request<T>({ ...config, ...options, url });
+  const response = await http.request<T>({ ...config, ...options });
   return response.data;
 };

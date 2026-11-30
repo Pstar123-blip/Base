@@ -47,7 +47,7 @@ Compose starts PostgreSQL, applies committed migrations, and starts the API, cli
 | Service                   | Address                        |
 | ------------------------- | ------------------------------ |
 | Frontend                  | http://localhost:5173          |
-| API documentation         | http://localhost:3000/api/docs |
+| API documentation         | http://localhost:3000/docs     |
 | Mock login page           | http://localhost:4000/login    |
 | PostgreSQL from your host | localhost:5432                 |
 
@@ -132,7 +132,7 @@ Never put the signing secret in `client/.env` or a `VITE_` variable. `VITE_` val
 1. Root routing checks for a completed application token in the persisted session. It does not call `/auth/me` to validate the session.
 2. If a token is missing, the signing-in screen mounts the popup hook and opens the external login window.
 3. The provider sends `{ user: { token } }` to the opener.
-4. The frontend temporarily stores that provider token. Axios attaches it as a bearer header to `POST /api/auth/create-token`, which takes no request body.
+4. The frontend temporarily stores that provider token. Axios attaches it as a bearer header to `POST /auth/create-token`, which takes no request body.
 5. The API JWT guard verifies the token. The API then issues its own one-day token, which replaces the provider token in storage. Login does not create a database user.
 6. Subsequent API calls use the application token automatically. The API guard validates it on each protected request.
 
@@ -152,8 +152,8 @@ The example files are configured for development **inside Docker**:
 | `JWT_ACCESS_SECRET`   | `api/.env`    | Server-only JWT signing and verification secret            |
 | `CLIENT_ORIGIN`       | `api/.env`    | Allowed frontend origin                                    |
 | `PORT`                | `api/.env`    | API port; default 3000                                     |
-| `VITE_API_URL`        | `client/.env` | Browser API base URL; default `/api`                       |
-| `API_PROXY_TARGET`    | `client/.env` | Vite's API proxy target; Docker value is `http://api:3000` |
+| `API_PUBLIC_URL`      | `api/.env`    | Browser-reachable API address used in upload links         |
+| `VITE_API_URL`        | `client/.env` | API address as the browser reaches it                      |
 | `VITE_ADFS_LOGIN_URL` | `client/.env` | External popup URL                                         |
 
 PostgreSQL development credentials are defined in `docker-compose-dev.yml`: user `user`, password `password`, database `app`. Keep them consistent with `DATABASE_URL`. Initialization settings only apply when the database volume is first created.
@@ -163,16 +163,15 @@ PostgreSQL development credentials are defined in `docker-compose-dev.yml`: user
 To use local Node processes with PostgreSQL in Docker:
 
 1. Set `DATABASE_URL=postgres://user:password@localhost:5432/app` in `api/.env`.
-2. Set `API_PROXY_TARGET=http://localhost:3000` in `client/.env`.
-3. Start the database and apply migrations:
+2. Start the database and apply migrations:
 
 ```sh
 docker compose -f docker-compose-dev.yml up -d db
 npm run db:migrate -w api
 ```
 
-4. In one terminal, run `npm run dev:adfs`.
-5. In another terminal, run `npm run dev` to start the client and API.
+3. In one terminal, run `npm run dev:adfs`.
+4. In another terminal, run `npm run dev` to start the client and API.
 
 The host-side migration command uses the host database address from `api/.env`. For the full Docker setup instead, keep the Docker addresses and run migrations with `docker compose -f docker-compose-dev.yml run --rm migrate`.
 
@@ -246,7 +245,7 @@ Before deploying:
 2. Configure production API settings: `NODE_ENV=production`, your public HTTPS `CLIENT_ORIGIN`, a private signing secret compatible with your provider, and the production `DATABASE_URL`.
 3. Replace the example PostgreSQL credentials in `docker-compose.yml` and keep the connection URL consistent.
 4. Supply production `VITE_API_URL` and `VITE_ADFS_LOGIN_URL` **when building the frontend**. These values are compiled into the browser bundle; restarting its static server does not change them.
-5. Configure an HTTPS ingress to route `/api` to the API and other paths to the client. The static client server provides SPA fallback but does not proxy API requests.
+5. Expose the API and the client over HTTPS, for example on separate hostnames. The browser calls the API directly at `VITE_API_URL`, so set `CLIENT_ORIGIN` to the frontend's origin and `API_PUBLIC_URL` to the API's public address. The static client server provides SPA fallback but does not proxy API requests.
 6. Review migrations and configure database backups before starting the deployment.
 
 The current client Dockerfile exposes a `VITE_API_URL` build argument, but not `VITE_ADFS_LOGIN_URL`, and local `.env` files are excluded from Docker builds. Add the login URL as a build argument/environment value in the Docker build stage and pass it through your deployment configuration before using a real provider in a Docker production build. Changing `client/.env` alone does not configure that image.

@@ -72,7 +72,7 @@ export const createToken = (
 
 
       return request<LoginResponseDto>(
-      {url: `/api/auth/create-token`, method: 'POST', signal
+      {url: `/auth/create-token`, method: 'POST', signal
     },
       options);
     }
@@ -132,7 +132,7 @@ export const me = (
 
 
       return request<UserDto>(
-      {url: `/api/auth/me`, method: 'GET', signal
+      {url: `/auth/me`, method: 'GET', signal
     },
       options);
     }
@@ -142,7 +142,7 @@ export const me = (
 
 export const getMeQueryKey = () => {
     return [
-    `/api/auth/me`
+    `/auth/me`
     ] as const;
     }
 
@@ -221,7 +221,7 @@ export const listInferenceStatistics = (
 
 
       return request<string[]>(
-      {url: `/api/inference/statistics`, method: 'GET', signal
+      {url: `/inference/statistics`, method: 'GET', signal
     },
       options);
     }
@@ -231,7 +231,7 @@ export const listInferenceStatistics = (
 
 export const getListInferenceStatisticsQueryKey = () => {
     return [
-    `/api/inference/statistics`
+    `/inference/statistics`
     ] as const;
     }
 
@@ -314,7 +314,7 @@ export const listTrainingTypes = (
 
 
       return request<string[]>(
-      {url: `/api/training/types`, method: 'GET', signal
+      {url: `/training/types`, method: 'GET', signal
     },
       options);
     }
@@ -324,7 +324,7 @@ export const listTrainingTypes = (
 
 export const getListTrainingTypesQueryKey = () => {
     return [
-    `/api/training/types`
+    `/training/types`
     ] as const;
     }
 
@@ -412,7 +412,7 @@ formData.append(`variationa_file`, createInferenceSessionFormDto.variationa_file
 formData.append(`variationb_file`, createInferenceSessionFormDto.variationb_file);
 
       return request<CreatedSessionDto>(
-      {url: `/api/inference`, method: 'POST',
+      {url: `/inference`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
@@ -485,7 +485,7 @@ formData.append(`variationa_file`, createTrainingSessionFormDto.variationa_file)
 formData.append(`variationb_file`, createTrainingSessionFormDto.variationb_file);
 
       return request<CreatedTrainingSessionDto>(
-      {url: `/api/training`, method: 'POST',
+      {url: `/training`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
@@ -554,7 +554,7 @@ formData.append(`session_owner`, createEvaluationSessionFormDto.session_owner);
 formData.append(`variationa_file`, createEvaluationSessionFormDto.variationa_file);
 
       return request<CreatedSessionDto>(
-      {url: `/api/evaluation`, method: 'POST',
+      {url: `/evaluation`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
@@ -621,7 +621,7 @@ export const groupSessions = (
 
 
       return request<(InferenceSessionDto | TrainingSessionDto | EvaluationSessionDto)[]>(
-      {url: `/api/sessions/group`, method: 'POST',
+      {url: `/sessions/group`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: groupSessionsBodyDto,
         params, signal
@@ -635,7 +635,7 @@ export const groupSessions = (
 export const getGroupSessionsQueryKey = (groupSessionsBodyDto?: GroupSessionsBodyDto,
     params?: GroupSessionsParams,) => {
     return [
-    'POST', `/api/sessions/group`, ...(params ? [params] : []), groupSessionsBodyDto
+    'POST', `/sessions/group`, ...(params ? [params] : []), groupSessionsBodyDto
     ] as const;
     }
 
@@ -725,7 +725,7 @@ export const groupSessionsByType = (
 
 
       return request<(InferenceSessionDto | TrainingSessionDto | EvaluationSessionDto)[]>(
-      {url: `/api/${type}/sessions/group`, method: 'POST',
+      {url: `/${type}/sessions/group`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: groupSessionsBodyDto,
         params, signal
@@ -740,7 +740,7 @@ export const getGroupSessionsByTypeQueryKey = (type: SessionType,
     groupSessionsBodyDto?: GroupSessionsBodyDto,
     params?: GroupSessionsByTypeParams,) => {
     return [
-    'POST', `/api/${type}/sessions/group`, ...(params ? [params] : []), groupSessionsBodyDto
+    'POST', `/${type}/sessions/group`, ...(params ? [params] : []), groupSessionsBodyDto
     ] as const;
     }
 
@@ -833,7 +833,7 @@ export const countSessions = (
 
 
       return request<number>(
-      {url: `/api/sessions/count`, method: 'POST',
+      {url: `/sessions/count`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: sessionSearchValuesDto, signal
     },
@@ -845,7 +845,7 @@ export const countSessions = (
 
 export const getCountSessionsQueryKey = (sessionSearchValuesDto?: SessionSearchValuesDto,) => {
     return [
-    'POST', `/api/sessions/count`, sessionSearchValuesDto
+    'POST', `/sessions/count`, sessionSearchValuesDto
     ] as const;
     }
 
@@ -929,7 +929,7 @@ export const countSessionsByType = (
 
 
       return request<number>(
-      {url: `/api/${type}/sessions/count`, method: 'POST',
+      {url: `/${type}/sessions/count`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: sessionSearchValuesDto, signal
     },
@@ -942,7 +942,7 @@ export const countSessionsByType = (
 export const getCountSessionsByTypeQueryKey = (type: SessionType,
     sessionSearchValuesDto?: SessionSearchValuesDto,) => {
     return [
-    'POST', `/api/${type}/sessions/count`, sessionSearchValuesDto
+    'POST', `/${type}/sessions/count`, sessionSearchValuesDto
     ] as const;
     }
 
@@ -1031,7 +1031,7 @@ export const getFilterSchema = (
 
 
       return request<SessionFilterSchemaDto[]>(
-      {url: `/api/sessions/filter-schema`, method: 'GET', signal
+      {url: `/sessions/filter-schema`, method: 'GET', signal
     },
       options);
     }
@@ -1041,7 +1041,7 @@ export const getFilterSchema = (
 
 export const getGetFilterSchemaQueryKey = () => {
     return [
-    `/api/sessions/filter-schema`
+    `/sessions/filter-schema`
     ] as const;
     }
 
@@ -1137,7 +1137,7 @@ export const getSession = (
 
 
       return request<InferenceSessionDto | TrainingSessionDto | EvaluationSessionDto>(
-      {url: `/api/${type}/${sessionId}`, method: 'GET', signal
+      {url: `/${type}/${sessionId}`, method: 'GET', signal
     },
       options);
     }
@@ -1148,7 +1148,7 @@ export const getSession = (
 export const getGetSessionQueryKey = (type: SessionType,
     sessionId: string,) => {
     return [
-    `/api/${type}/${sessionId}`
+    `/${type}/${sessionId}`
     ] as const;
     }
 
@@ -1238,7 +1238,7 @@ export const deleteSession = (
 
 
       return request<void>(
-      {url: `/api/${type}/${sessionId}`, method: 'DELETE',
+      {url: `/${type}/${sessionId}`, method: 'DELETE',
         params, signal
     },
       options);

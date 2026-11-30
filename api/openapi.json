@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.0",
   "paths": {
-    "/api/auth/create-token": {
+    "/auth/create-token": {
       "post": {
         "operationId": "createToken",
         "parameters": [],
@@ -27,7 +27,7 @@
         ]
       }
     },
-    "/api/auth/me": {
+    "/auth/me": {
       "get": {
         "operationId": "me",
         "parameters": [],
@@ -53,7 +53,7 @@
         ]
       }
     },
-    "/api/inference/statistics": {
+    "/inference/statistics": {
       "get": {
         "operationId": "listInferenceStatistics",
         "parameters": [],
@@ -83,7 +83,7 @@
         ]
       }
     },
-    "/api/training/types": {
+    "/training/types": {
       "get": {
         "operationId": "listTrainingTypes",
         "parameters": [],
@@ -113,7 +113,7 @@
         ]
       }
     },
-    "/api/inference": {
+    "/inference": {
       "post": {
         "operationId": "createInferenceSession",
         "parameters": [],
@@ -159,7 +159,7 @@
         ]
       }
     },
-    "/api/training": {
+    "/training": {
       "post": {
         "operationId": "createTrainingSession",
         "parameters": [],
@@ -205,7 +205,7 @@
         ]
       }
     },
-    "/api/evaluation": {
+    "/evaluation": {
       "post": {
         "operationId": "createEvaluationSession",
         "parameters": [],
@@ -251,7 +251,7 @@
         ]
       }
     },
-    "/api/sessions/group": {
+    "/sessions/group": {
       "post": {
         "operationId": "groupSessions",
         "parameters": [
@@ -324,7 +324,7 @@
         "x-query": true
       }
     },
-    "/api/{type}/sessions/group": {
+    "/{type}/sessions/group": {
       "post": {
         "operationId": "groupSessionsByType",
         "parameters": [
@@ -405,7 +405,7 @@
         "x-query": true
       }
     },
-    "/api/sessions/count": {
+    "/sessions/count": {
       "post": {
         "operationId": "countSessions",
         "parameters": [],
@@ -444,7 +444,7 @@
         "x-query": true
       }
     },
-    "/api/{type}/sessions/count": {
+    "/{type}/sessions/count": {
       "post": {
         "operationId": "countSessionsByType",
         "parameters": [
@@ -492,7 +492,7 @@
         "x-query": true
       }
     },
-    "/api/sessions/filter-schema": {
+    "/sessions/filter-schema": {
       "get": {
         "description": "Each entry is a property of variationa_info / variationb_info that search_values can filter by",
         "operationId": "getFilterSchema",
@@ -523,7 +523,7 @@
         ]
       }
     },
-    "/api/{type}/{sessionId}": {
+    "/{type}/{sessionId}": {
       "get": {
         "operationId": "getSession",
         "parameters": [
