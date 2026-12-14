@@ -76,7 +76,7 @@ export const SessionRow = ({
       <TableCell>{formatDateTime(session.createdAt)}</TableCell>
       <TableCell>{formatDateTime(session.updatedAt)}</TableCell>
       <TableCell>
-        <ProgressCell value={session.progress} />
+        <ProgressCell value={session.progress} status={session.status} />
       </TableCell>
       <TableCell>
         <StatusTag status={session.status} />
