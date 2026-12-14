@@ -35,6 +35,10 @@ export const PNG_ACCEPT: Accept = { [PNG_MIME_TYPE]: ['.png'] };
 export const IMAGE_ACCEPT: Accept = { ...JPEG_ACCEPT, ...PNG_ACCEPT };
 export const IMAGE_ACCEPT_DESCRIPTION = 'JPEG or PNG';
 
+/** Larger images need the user's approval. Applies in either orientation. */
+export const MAX_IMAGE_LONG_SIDE = 4080;
+export const MAX_IMAGE_SHORT_SIDE = 3060;
+
 /**
  * The standard footprint of an upload area, in px: a dropzone, or the preview
  * that takes its place. Shared so every upload control lines up.
@@ -43,6 +47,13 @@ export const UPLOAD_AREA_HEIGHT = 340;
 export const UPLOAD_AREA_MAX_WIDTH = 720;
 
 export const COLOR_MODE_STORAGE_KEY = 'color-mode';
+/** Used until the user picks a mode with the toggle. */
+export const DEFAULT_COLOR_MODE = 'dark';
+/**
+ * The <html> attribute holding the active scheme ("light" or "dark"). MUI
+ * updates it, and index.html sets it before first paint and styles by it.
+ */
+export const COLOR_SCHEME_ATTRIBUTE = 'data-mui-color-scheme';
 export const COLOR_SCHEME_BACKGROUNDS = {
   light: '#f6f7fb',
   dark: '#0f111a',
