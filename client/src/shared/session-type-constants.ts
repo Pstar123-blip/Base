@@ -18,13 +18,6 @@ export const SESSION_TYPE_LABELS: Record<SessionType, string> = {
   evaluation: 'Evaluation',
 };
 
-// Each type's signature color.
-export const SESSION_TYPE_COLORS: Record<SessionType, string> = {
-  training: '#7c4dff',
-  inference: '#0288d1',
-  evaluation: '#2e7d32',
-};
-
 // Literal paths, so the router keeps type-checking links to them.
 export const SESSION_TYPE_PATHS = {
   training: `/${SessionType.training}`,
