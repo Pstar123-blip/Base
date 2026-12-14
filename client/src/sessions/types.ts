@@ -82,6 +82,23 @@ export interface InfoFilter {
   text: string;
 }
 
+// The table's view, kept in the sessions page URL so it survives a reload, can
+// be shared, and is restored when coming back from a results page. Text
+// filters hold what was typed (after the debounce), not the trimmed value.
+export interface SessionsSearch extends SessionSearchFilters {
+  /** 1-based, as people read it. */
+  page?: number;
+  pageSize?: number;
+  type?: SessionType;
+  status?: SessionStatus;
+  infoField?: InfoSearchField;
+  infoProperty?: string;
+  infoText?: string;
+}
+
+/** Merges the patch into the URL's search params. */
+export type SessionsSearchUpdater = (patch: SessionsSearch) => void;
+
 export type SessionColumnId = (typeof SESSION_COLUMNS)[number]['id'];
 
 // Which columns have a filter input in the row under the header.

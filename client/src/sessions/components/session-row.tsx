@@ -14,6 +14,7 @@ import type {
   Session,
   SessionAction,
   SessionActionHandler,
+  SessionsSearch,
 } from '../types';
 import { formatDateTime } from '../utils/format';
 import { ProgressCell } from './progress-cell';
@@ -25,10 +26,12 @@ import { TypeTag } from './type-tag';
 
 export const SessionRow = ({
   session,
+  returnSearch,
   onAction,
   onOpenImage,
 }: {
   session: Session;
+  returnSearch: SessionsSearch;
   onAction: SessionActionHandler;
   onOpenImage: ImageOpener;
 }) => {
@@ -77,6 +80,9 @@ export const SessionRow = ({
         <Link
           component={RouterLink}
           to={getResultsPath(session.type, session.id) as LinkProps['to']}
+          // Kept in history state, not the URL, so the results page can lead
+          // back to this exact view and the link stays clean to share.
+          state={{ sessionsSearch: returnSearch }}
         >
           Results
         </Link>
