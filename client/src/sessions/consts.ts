@@ -1,7 +1,7 @@
 import { SessionStatus, SessionType } from '@/api/generated/model';
 import { CancelIcon } from '@/assets/icons/cancel-icon';
 import { DeleteIcon } from '@/assets/icons/delete-icon';
-import { DEFAULT_TABLE_PAGE_SIZE } from '@/shared/constants';
+import { DEFAULT_TABLE_PAGE_SIZE, LAYOUT_ROUTE_ID } from '@/shared/constants';
 
 import type {
   ColumnFilter,
@@ -25,8 +25,8 @@ export const EVALUATION_RESULTS_ROUTE_PATH =
   `${SESSIONS_PATH}/${SessionType.evaluation}/results` as const;
 export const getResultsPath = (type: SessionType, id: string) =>
   `${SESSIONS_PATH}/${type}/${id}/results`;
-/** The sessions route sits under the pathless `layout` route. */
-export const SESSIONS_ROUTE_ID = `/layout${SESSIONS_PATH}` as const;
+/** The sessions route sits under the pathless layout route. */
+export const SESSIONS_ROUTE_ID = `/${LAYOUT_ROUTE_ID}${SESSIONS_PATH}` as const;
 
 /** The URL's page number is 1-based; the table's is 0-based. */
 export const FIRST_URL_PAGE = 1;

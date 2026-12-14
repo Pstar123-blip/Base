@@ -96,6 +96,9 @@ export interface SessionsSearch extends SessionSearchFilters {
   infoText?: string;
 }
 
+/** Merges the patch into the URL's search params. */
+export type SessionsSearchUpdater = (patch: SessionsSearch) => void;
+
 export type SessionColumnId = (typeof SESSION_COLUMNS)[number]['id'];
 
 // Which columns have a filter input in the row under the header.

@@ -29,6 +29,7 @@ import {
 import { SessionsPage } from '@/sessions/pages/sessions-page';
 import type { SessionsSearch } from '@/sessions/types';
 import { validateSessionsSearch } from '@/sessions/utils/validate-sessions-search';
+import { LAYOUT_ROUTE_ID } from '@/shared/constants';
 import { SESSION_TYPE_PATHS } from '@/shared/session-type-constants';
 import { ErrorState } from '@/shared/ui/states';
 import { TrainingPage } from '@/training/pages/training-page';
@@ -72,7 +73,7 @@ const ProtectedLayout = () => (
 
 const layoutRoute = createRoute({
   getParentRoute: () => root,
-  id: 'layout',
+  id: LAYOUT_ROUTE_ID,
   component: ProtectedLayout,
 });
 

@@ -95,6 +95,7 @@ export const SessionsPage = () => {
             sessions={sessions}
             total={total}
             filters={table.filters}
+            returnSearch={table.returnSearch}
             page={table.page}
             pageSize={table.pageSize}
             onFilterChange={table.changeFilters}

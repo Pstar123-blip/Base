@@ -88,3 +88,6 @@ export const CONVERSION_FAILED_MESSAGE =
   'Could not convert the image, downloading the original instead.';
 export const FORMAT_UNAVAILABLE_MESSAGE =
   'Could not fetch the image to convert it, opening the original instead.';
+
+/** The pathless route that wraps every signed-in page. */
+export const LAYOUT_ROUTE_ID = 'layout';

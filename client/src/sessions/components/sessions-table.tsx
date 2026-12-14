@@ -17,6 +17,7 @@ import type {
   Session,
   SessionActionHandler,
   SessionFilters,
+  SessionsSearch,
 } from '../types';
 import { ColumnFilterCell } from './column-filter-cell';
 import { SessionRow } from './session-row';
@@ -28,6 +29,7 @@ export const SessionsTable = ({
   sessions,
   total,
   filters,
+  returnSearch,
   page,
   pageSize,
   onFilterChange,
@@ -39,6 +41,7 @@ export const SessionsTable = ({
   sessions: Session[];
   total: number;
   filters: SessionFilters;
+  returnSearch: SessionsSearch;
   page: number;
   pageSize: number;
   onFilterChange: (patch: SessionFilters) => void;
@@ -72,6 +75,7 @@ export const SessionsTable = ({
     <SessionRow
       key={session.id}
       session={session}
+      returnSearch={returnSearch}
       onAction={onAction}
       onOpenImage={onOpenImage}
     />
