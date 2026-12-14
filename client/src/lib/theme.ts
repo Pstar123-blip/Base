@@ -1,5 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 
+import type { SessionType } from '@/api/generated/model';
 import {
   COLOR_SCHEME_ATTRIBUTE,
   COLOR_SCHEME_BACKGROUNDS,
@@ -7,6 +8,23 @@ import {
 
 const FONT_FAMILY = 'Inter, system-ui, sans-serif';
 const BORDER_RADIUS = 12;
+
+// Each session type's signature color, shared by both color schemes.
+const SESSION_TYPE_PALETTE: Record<SessionType, string> = {
+  training: '#8b5cf6',
+  inference: '#0077ff',
+  evaluation: '#ec4899',
+};
+
+declare module '@mui/material/styles' {
+  interface Palette {
+    sessionType: Record<SessionType, string>;
+  }
+
+  interface PaletteOptions {
+    sessionType?: Record<SessionType, string>;
+  }
+}
 
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: COLOR_SCHEME_ATTRIBUTE },
@@ -21,6 +39,7 @@ export const theme = createTheme({
         },
         text: { primary: '#1c2033', secondary: '#5a607a' },
         divider: '#e3e6f0',
+        sessionType: SESSION_TYPE_PALETTE,
       },
     },
     dark: {
@@ -33,6 +52,7 @@ export const theme = createTheme({
         },
         text: { primary: '#e8eaf5', secondary: '#a0a6c0' },
         divider: '#2a2e42',
+        sessionType: SESSION_TYPE_PALETTE,
       },
     },
   },
