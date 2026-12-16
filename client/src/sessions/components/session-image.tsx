@@ -1,6 +1,7 @@
 import { type SyntheticEvent, useState } from 'react';
 
 import type { ImageOpener, ViewedImage } from '../types';
+import { IMAGE_THUMB_WIDTH_PX } from './session-image.consts';
 import {
   PreviewImage,
   PreviewTooltip,
@@ -8,12 +9,17 @@ import {
   ThumbnailButton,
 } from './session-image.styles';
 
+const toThumbnailUrl = (url: string): string =>
+  `${url}${url.includes('?') ? '&' : '?'}w=${IMAGE_THUMB_WIDTH_PX}`;
+
 export const SessionImage = ({
   src,
   alt,
   onOpen,
 }: ViewedImage & { onOpen: ImageOpener }) => {
   const [portrait, setPortrait] = useState(false);
+
+  const thumbSrc = toThumbnailUrl(src);
 
   const handleLoad = (event: SyntheticEvent<HTMLImageElement>) => {
     const { naturalWidth, naturalHeight } = event.currentTarget;
@@ -32,7 +38,7 @@ export const SessionImage = ({
       >
         <Thumbnail
           variant="rounded"
-          src={src}
+          src={thumbSrc}
           alt={alt}
           slotProps={{ img: { onLoad: handleLoad } }}
         />

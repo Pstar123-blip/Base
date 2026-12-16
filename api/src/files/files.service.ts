@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 
 import {
   BadRequestException,
   Injectable,
+  Logger,
+  NotFoundException,
   UnsupportedMediaTypeException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,8 +16,10 @@ import {
   DEFAULT_UPLOADS_DIR,
   IMAGE_EXTENSIONS,
   type ImageType,
+  type ThumbnailWidth,
   UPLOADS_URL_PREFIX,
 } from './files.constants.js';
+import { FilesRepository, type StoredFile } from './files.repository.js';
 import { detectImageType } from './image-type.js';
 
 export interface UploadedImage {
@@ -32,9 +36,14 @@ export interface ImageUpload {
 export class FilesService {
   readonly uploadsDir: string;
 
+  private readonly logger = new Logger(FilesService.name);
+
   private readonly publicUrl: string;
 
-  constructor(config: ConfigService) {
+  constructor(
+    config: ConfigService,
+    private readonly files: FilesRepository,
+  ) {
     this.uploadsDir = resolve(
       config.get<string>(ENV_KEYS.UPLOADS_DIR) ?? DEFAULT_UPLOADS_DIR,
     );
@@ -75,11 +84,36 @@ export class FilesService {
     );
   }
 
+  // Resolves the file to serve for an uploaded image: the image itself, or a
+  // resized copy of it when a width is requested.
+  async getImage(name: string, width?: ThumbnailWidth): Promise<StoredFile> {
+    const original = { root: this.uploadsDir, name };
+
+    if (!(await this.files.exists(original))) {
+      throw new NotFoundException();
+    }
+
+    if (width === undefined) {
+      return original;
+    }
+
+    try {
+      return await this.files.getOrCreateThumbnail(original, width);
+    } catch (error) {
+      // A full-size image is better than a broken one.
+      this.logger.warn(
+        `Could not create a ${width}px thumbnail of ${name}: ${String(error)}`,
+      );
+
+      return original;
+    }
+  }
+
   // Best-effort cleanup for files whose session could not be created.
   async deleteByUrls(urls: string[]) {
     await Promise.all(
       urls.map((url) =>
-        rm(join(this.uploadsDir, basename(url)), { force: true }),
+        this.files.delete({ root: this.uploadsDir, name: basename(url) }),
       ),
     );
   }

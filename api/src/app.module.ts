@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { LoggingModule } from './common/logging.module.js';
 import { validateEnv } from './config.js';
 import { DatabaseModule } from './database/database.module.js';
+import { FilesModule } from './files/files.module.js';
 import { InferenceModule } from './inference/inference.module.js';
 import { SessionsModule } from './sessions/sessions.module.js';
 import { TrainingModule } from './training/training.module.js';
@@ -14,7 +15,9 @@ import { TrainingModule } from './training/training.module.js';
     LoggingModule,
     DatabaseModule,
     // Before SessionsModule: its `GET :type/:sessionId` would otherwise capture
-    // `/inference/statistics` and `/training/types` and reject them with a 400.
+    // `/uploads/:name`, `/inference/statistics` and `/training/types` and reject
+    // them with a 400.
+    FilesModule,
     InferenceModule,
     TrainingModule,
     SessionsModule,
